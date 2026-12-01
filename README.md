@@ -23,11 +23,102 @@ To Implement ELLIPTIC CURVE CRYPTOGRAPHY(ECC)
 5. Security: ECC’s security relies on the Elliptic Curve Discrete Logarithm Problem (ECDLP), making it highly secure with shorter key lengths compared to traditional methods like RSA.
 
 ## Program:
+~~~
 
+#include <stdio.h>
 
+#define P 17
+#define A 2
 
+typedef struct {
+    int x, y;
+    int infinity;
+} Point;
+
+int mod(int n)
+{
+    return (n % P + P) % P;
+}
+
+int inverse(int n)
+{
+    for(int i = 1; i < P; i++)
+        if(mod(n * i) == 1)
+            return i;
+    return -1;
+}
+
+Point add(Point p1, Point p2)
+{
+    Point r;
+    int m;
+
+    if(p1.infinity) return p2;
+    if(p2.infinity) return p1;
+
+    if(p1.x == p2.x && mod(p1.y + p2.y) == 0) {
+        r.infinity = 1;
+        return r;
+    }
+
+    if(p1.x == p2.x && p1.y == p2.y)
+        m = mod((3 * p1.x * p1.x + A) *
+                inverse(2 * p1.y));
+    else
+        m = mod((p2.y - p1.y) *
+                inverse(p2.x - p1.x));
+
+    r.x = mod(m * m - p1.x - p2.x);
+    r.y = mod(m * (p1.x - r.x) - p1.y);
+    r.infinity = 0;
+
+    return r;
+}
+
+Point multiply(int k, Point g)
+{
+    Point result = {0, 0, 1};
+
+    while(k > 0) {
+        if(k % 2 == 1)
+            result = add(result, g);
+
+        g = add(g, g);
+        k = k / 2;
+    }
+
+    return result;
+}
+
+int main()
+{
+    Point G = {5, 1, 0};
+    Point Q;
+    int privateKey;
+
+    printf("Elliptic Curve: y^2 = x^3 + 2x + 2 mod 17\n");
+    printf("Base Point G = (%d, %d)\n", G.x, G.y);
+
+    printf("Enter private key: ");
+    scanf("%d", &privateKey);
+
+    Q = multiply(privateKey, G);
+
+    printf("\nPrivate Key: %d", privateKey);
+
+    if(Q.infinity)
+        printf("\nPublic Key: Point at Infinity\n");
+    else
+        printf("\nPublic Key Q = (%d, %d)\n", Q.x, Q.y);
+
+    printf("\nECC Key Generation Successful!\n");
+
+    return 0;
+}
+
+~~~
 ## Output:
-
+<img width="1904" height="956" alt="Screenshot 2026-12-01 180222" src="https://github.com/user-attachments/assets/d5e0ef90-3a8a-4526-82cd-8bf2f5660135" />
 
 ## Result:
 The program is executed successfully
